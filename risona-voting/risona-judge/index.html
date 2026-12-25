@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1.0"/>
+<title>審査員評価｜りそなWS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --indigo:#3541AC;--indigo-dark:#2A348F;--indigo-light:#EEF0FB;
+  --yellow:#FFB31A;--ink:#1a1a1a;--sub:#666;--line:#e8e8e8;--bg:#f5f5f3;
+  --green:#1D9E75;--green-bg:#E1F5EE;
+  --amber:#E67E22;--amber-bg:#FCEFE0;
+  --red:#D4537E;--red-bg:#FBEAF0;
+}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);}
+body{min-height:100vh;padding:20px 14px 80px;font-size:15px;line-height:1.55;}
+.wrap{max-width:560px;margin:0 auto;}
+.header{text-align:center;margin-bottom:18px;}
+.header .brand{display:inline-block;background:var(--indigo);color:#fff;font-size:11px;font-weight:600;letter-spacing:0.08em;padding:4px 10px;border-radius:999px;margin-bottom:10px;}
+.header h1{font-size:22px;font-weight:700;margin-bottom:4px;}
+.header p{font-size:13px;color:var(--sub);}
+
+.card{background:#fff;border-radius:16px;border:1px solid var(--line);padding:20px 16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,0.02);}
+.card-label{font-size:11px;font-weight:600;color:var(--indigo);letter-spacing:0.1em;margin-bottom:12px;text-transform:uppercase;}
+.card-label .req{color:var(--red);margin-left:4px;}
+
+.config-status{font-size:11px;color:var(--sub);text-align:center;margin-bottom:10px;display:none;}
+.config-status.show{display:block;}
+.staff-loading{padding:24px 12px;text-align:center;color:var(--sub);font-size:13px;}
+.staff-error{padding:16px;background:var(--red-bg);color:var(--red);border-radius:10px;font-size:13px;text-align:center;}
+.retry-btn{margin-top:10px;background:transparent;border:1.5px solid var(--red);color:var(--red);padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+
+.judge-list{display:flex;flex-direction:column;gap:8px;}
+.judge-card{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;transition:all 0.15s;}
+.judge-card:active{transform:scale(0.99);}
+.judge-card.selected{background:#fff;border-color:var(--indigo);box-shadow:0 0 0 3px rgba(53,65,172,0.12);}
+.judge-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--indigo) 0%,#5868CC 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0;}
+.judge-card.selected .judge-avatar{background:linear-gradient(135deg,var(--indigo-dark) 0%,var(--indigo) 100%);}
+.judge-body{flex:1;}
+.judge-name{font-size:16px;font-weight:600;}
+.judge-reading{font-size:12px;color:var(--sub);margin-top:2px;}
+.judge-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.judge-card.selected .judge-check{border-color:var(--indigo);background:var(--indigo);}
+.judge-card.selected .judge-check::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff;}
+
+.intro{background:var(--indigo-light);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--indigo-dark);line-height:1.6;}
+.intro b{color:var(--indigo);}
+
+.group-eval{border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;background:#fff;transition:all 0.15s;}
+.group-eval.partial{border-color:var(--amber);background:var(--amber-bg);}
+.group-eval.complete{border-color:var(--green);background:var(--green-bg);}
+.group-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.group-name{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.group-badge{font-size:10px;padding:2px 7px;border-radius:99px;font-weight:600;display:none;}
+.group-badge.b-partial{background:var(--amber);color:#fff;display:inline-block;}
+.group-badge.b-complete{background:var(--green);color:#fff;display:inline-block;}
+.group-clear{font-size:11px;color:var(--sub);background:transparent;border:none;cursor:pointer;text-decoration:underline;padding:4px;font-family:inherit;}
+
+.criteria{margin-bottom:10px;}
+.criteria-q{font-size:13px;font-weight:600;margin-bottom:5px;}
+.criteria-q .desc{font-weight:400;color:var(--sub);font-size:11px;margin-left:6px;}
+.scale5-row{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;}
+.scale5-btn{padding:8px 2px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--sub);cursor:pointer;font-size:12px;font-weight:600;text-align:center;font-family:inherit;}
+.scale5-btn:active{transform:scale(0.95);}
+.scale5-btn.active{background:var(--indigo);border-color:var(--indigo);color:#fff;}
+
+.textarea-input{width:100%;padding:12px 14px;font-size:14px;border-radius:10px;border:1.5px solid var(--line);background:#fafafa;outline:none;font-family:inherit;min-height:80px;resize:vertical;}
+.textarea-input:focus{border-color:var(--indigo);background:#fff;}
+
+.progress-bar{font-size:11px;color:var(--sub);font-weight:600;text-align:right;margin-bottom:8px;}
+.progress-bar b{color:var(--indigo);font-size:13px;}
+
+.submit-btn{width:100%;padding:16px;border-radius:12px;border:none;background:var(--indigo);color:#fff;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(53,65,172,0.25);}
+.submit-btn:active{transform:scale(0.98);}
+.submit-btn:disabled{background:#c8c8c8;cursor:not-allowed;box-shadow:none;}
+
+.overlay{position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;}
+.overlay.show{display:flex;}
+.overlay-inner{max-width:380px;width:100%;text-align:center;}
+.overlay-icon{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;}
+.overlay-icon.spin{background:var(--indigo-light);color:var(--indigo);font-size:24px;animation:spin 1s linear infinite;}
+.overlay-icon.ok{background:var(--yellow);color:#fff;animation:pop 0.4s ease;}
+.overlay-icon.err{background:var(--red-bg);color:var(--red);}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.overlay h2{font-size:22px;font-weight:700;margin-bottom:8px;}
+.overlay p{font-size:14px;color:var(--sub);line-height:1.7;margin-bottom:6px;}
+.overlay .summary{background:var(--indigo-light);border-radius:12px;padding:14px 16px;margin:18px 0;text-align:left;font-size:13px;line-height:1.7;}
+.overlay .summary b{color:var(--indigo);}
+.overlay-btn{margin-top:14px;padding:12px 24px;border-radius:10px;border:none;background:var(--indigo);color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.overlay-btn.secondary{background:transparent;border:1.5px solid var(--sub);color:var(--sub);margin-left:8px;}
+
+.error-msg{display:none;color:var(--red);font-size:13px;margin-top:10px;padding:8px 12px;background:var(--red-bg);border-radius:8px;}
+.error-msg.show{display:block;}
+.warning-msg{background:var(--amber-bg);border-radius:10px;padding:10px 14px;font-size:12px;color:#a06010;margin-top:10px;line-height:1.5;}
+</style>
+</head>
+<body>
+<p style="text-align:center">デモ用の画面です。未設定時の入力はこのブラウザ内に保存されます。</p>
+<div class="wrap" id="form-wrap">
+  <div class="header">
+    <span class="brand">りそなWS 東京</span>
+    <h1>審査員評価</h1>
+    <p>各グループのプレゼンを6項目で評価してください</p>
+  </div>
+
+  <div class="config-status" id="config-status"></div>
+
+  <div class="card">
+    <div class="card-label">あなたのお名前<span class="req">必須</span></div>
+    <div id="judge-container">
+      <div class="staff-loading" id="judge-loading">読み込み中...</div>
+    </div>
+    <div class="warning-msg">
+      ⚠️ 同じお名前で再送信すると、前回の評価は無効になり最新のみカウントされます。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">各グループへの評価<span class="req">必須</span></div>
+    <div class="progress-bar"><b id="progress-count">0</b> / 11 グループ評価済み</div>
+    <div class="intro">
+      評価項目（各1〜5点）：<br/>
+      <b>市場性 / 新規性 / 実現性 / 収益性 / 社会的インパクト / 人間力</b><br/>
+      発表したすべてのグループについて記入してください。
+    </div>
+    <div id="eval-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">全体総評（任意）</div>
+    <textarea class="textarea-input" id="overall-comment" placeholder="全体を通しての感想や、印象に残ったアイデアなど"></textarea>
+  </div>
+
+  <div class="card">
+    <div class="card-label">運営へのフィードバック（任意）</div>
+    <textarea class="textarea-input" id="ops-feedback" placeholder="ワークショップ運営に関するご意見"></textarea>
+  </div>
+
+  <button class="submit-btn" id="submit-btn" onclick="submit()">評価を送信する</button>
+  <div class="error-msg" id="error-msg"></div>
+</div>
+
+<div class="overlay" id="overlay-sending">
+  <div class="overlay-inner">
+    <div class="overlay-icon spin">⟳</div>
+    <h2>送信中…</h2>
+    <p>少しお待ちください</p>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-done">
+  <div class="overlay-inner">
+    <div class="overlay-icon ok">✓</div>
+    <h2>送信完了！</h2>
+    <p>審査員評価を受け付けました。<br/>ご協力ありがとうございました。</p>
+    <div class="summary" id="summary"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-error">
+  <div class="overlay-inner">
+    <div class="overlay-icon err">!</div>
+    <h2>送信に失敗</h2>
+    <p id="error-detail">通信エラーが発生しました。</p>
+    <button class="overlay-btn" onclick="closeErrorAndRetry()">もう一度送信</button>
+    <button class="overlay-btn secondary" onclick="closeError()">入力に戻る</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const GAS_URL = "";
+const TARGET_GROUPS = Array.from({length:11}, (_,i) => (i+1) + "グループ目"); // 11グループ発表
+const CRITERIA = [
+  {id:"market",       label:"市場性",         desc:"市場規模・ニーズの広さ"},
+  {id:"novelty",      label:"新規性",         desc:"アイデアの独自性"},
+  {id:"feasibility",  label:"実現性",         desc:"実装可能性・現実味"},
+  {id:"profitability",label:"収益性",         desc:"ビジネスとして儲かるか"},
+  {id:"impact",       label:"社会的インパクト",desc:"社会への影響度"},
+  {id:"humanity",     label:"人間力",         desc:"プレゼン者の熱意・力量"},
+];
+const RETRY_MAX = 3;
+
+let judges = [];
+const state = {judgeId:null, judgeName:null, scores:{}};
+TARGET_GROUPS.forEach(g => {
+  state.scores[g] = {};
+  CRITERIA.forEach(c => { state.scores[g][c.id] = null; });
+});
+const groupBlocks = {};
+
+let lastPayload = null;
+
+function init() {
+  renderEvalList();
+  updateProgress();
+  loadJudges();
+}
+
+async function loadJudges() {
+  if (!GAS_URL) {
+    judges = [{id:"demo-1", name:"デモ審査員 A"}, {id:"demo-2", name:"デモ審査員 B"}];
+    renderJudges();
+    return;
+  }
+  const container = document.getElementById("judge-container");
+  const status = document.getElementById("config-status");
+  try {
+    const url = GAS_URL + (GAS_URL.indexOf("?") >= 0 ? "&" : "?") + "action=config&_=" + Date.now();
+    const res = await fetch(url, {method:"GET"});
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!data.ok || !Array.isArray(data.judges) || data.judges.length === 0) {
+      throw new Error("config empty");
+    }
+    judges = data.judges;
+    renderJudges();
+    status.textContent = "審査員リストを最新に同期しました（" + judges.length + "名）";
+    status.classList.add("show");
+    setTimeout(() => status.classList.remove("show"), 3000);
+  } catch (err) {
+    container.innerHTML = "";
+    const e = document.createElement("div");
+    e.className = "staff-error";
+    e.innerHTML = `審査員リストの取得に失敗しました。<br/><span style="font-size:11px;opacity:0.7;"></span><br/><button class="retry-btn">再読込</button>`;
+    e.querySelector("span").textContent = String(err);
+    e.querySelector(".retry-btn").addEventListener("click", loadJudges);
+    container.appendChild(e);
+  }
+}
+
+function renderJudges() {
+  const container = document.getElementById("judge-container");
+  container.innerHTML = "";
+  const list = document.createElement("div");
+  list.className = "judge-list";
+
+  judges.forEach(j => {
+    const card = document.createElement("div");
+    card.className = "judge-card";
+
+    const avatar = document.createElement("div");
+    avatar.className = "judge-avatar";
+    avatar.textContent = (j.name || "?").charAt(0);
+
+    const body = document.createElement("div");
+    body.className = "judge-body";
+    const name = document.createElement("div");
+    name.className = "judge-name";
+    name.textContent = j.name;
+    body.appendChild(name);
+    if (j.reading) {
+      const reading = document.createElement("div");
+      reading.className = "judge-reading";
+      reading.textContent = j.reading;
+      body.appendChild(reading);
+    }
+
+    const check = document.createElement("div");
+    check.className = "judge-check";
+
+    card.appendChild(avatar);
+    card.appendChild(body);
+    card.appendChild(check);
+
+    card.addEventListener("click", () => {
+      state.judgeId = j.id;
+      state.judgeName = j.name;
+      list.querySelectorAll(".judge-card").forEach(c => c.classList.remove("selected"));
+      card.classList.add("selected");
+      clearError();
+    });
+
+    list.appendChild(card);
+  });
+  container.appendChild(list);
+}
+
+function renderEvalList() {
+  const list = document.getElementById("eval-list");
+  list.innerHTML = "";
+
+  TARGET_GROUPS.forEach(g => {
+    const block = document.createElement("div");
+    block.className = "group-eval";
+    groupBlocks[g] = block;
+
+    const head = document.createElement("div");
+    head.className = "group-head";
+    const nameWrap = document.createElement("div");
+    nameWrap.className = "group-name";
+    nameWrap.textContent = g;
+    const badge = document.createElement("span");
+    badge.className = "group-badge";
+    nameWrap.appendChild(badge);
+    head.appendChild(nameWrap);
+
+    const clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "group-clear";
+    clearBtn.textContent = "クリア";
+    clearBtn.addEventListener("click", () => clearGroup(g));
+    head.appendChild(clearBtn);
+    block.appendChild(head);
+
+    CRITERIA.forEach(c => {
+      const row = document.createElement("div");
+      row.className = "criteria";
+
+      const qLabel = document.createElement("div");
+      qLabel.className = "criteria-q";
+      qLabel.innerHTML = `${escapeHTML(c.label)}<span class="desc">${escapeHTML(c.desc)}</span>`;
+      row.appendChild(qLabel);
+
+      const scale = document.createElement("div");
+      scale.className = "scale5-row";
+
+      [1,2,3,4,5].forEach(v => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "scale5-btn";
+        btn.setAttribute("data-c", c.id);
+        btn.setAttribute("data-v", String(v));
+        btn.textContent = String(v);
+        btn.addEventListener("click", () => setScore(g, c.id, v));
+        scale.appendChild(btn);
+      });
+
+      row.appendChild(scale);
+      block.appendChild(row);
+    });
+
+    list.appendChild(block);
+  });
+}
+
+function setScore(group, cid, v) {
+  if (!state.scores[group]) return;
+  state.scores[group][cid] = v;
+
+  const block = groupBlocks[group];
+  if (!block) return;
+  block.querySelectorAll(`.scale5-btn[data-c="${cid}"]`).forEach(b => b.classList.remove("active"));
+  const target = block.querySelector(`.scale5-btn[data-c="${cid}"][data-v="${v}"]`);
+  if (target) target.classList.add("active");
+
+  updateGroupVisual(group);
+  updateProgress();
+}
+
+function clearGroup(group) {
+  if (!state.scores[group]) return;
+  CRITERIA.forEach(c => { state.scores[group][c.id] = null; });
+  const block = groupBlocks[group];
+  if (block) block.querySelectorAll(".scale5-btn").forEach(b => b.classList.remove("active"));
+  updateGroupVisual(group);
+  updateProgress();
+}
+
+function getGroupStatus(group) {
+  const s = state.scores[group];
+  if (!s) return "empty";
+  const filled = CRITERIA.filter(c => s[c.id] !== null).length;
+  if (filled === 0) return "empty";
+  if (filled === CRITERIA.length) return "complete";
+  return "partial";
+}
+
+function updateGroupVisual(group) {
+  const block = groupBlocks[group];
+  if (!block) return;
+  block.classList.remove("partial", "complete");
+  const badge = block.querySelector(".group-badge");
+  const status = getGroupStatus(group);
+  if (status === "complete") {
+    block.classList.add("complete");
+    badge.className = "group-badge b-complete";
+    badge.textContent = "✓ 評価済み";
+  } else if (status === "partial") {
+    block.classList.add("partial");
+    badge.className = "group-badge b-partial";
+    badge.textContent = "途中";
+  } else {
+    badge.className = "group-badge";
+    badge.textContent = "";
+  }
+}
+
+function updateProgress() {
+  let c = 0;
+  TARGET_GROUPS.forEach(g => { if (getGroupStatus(g) === "complete") c++; });
+  document.getElementById("progress-count").textContent = c;
+}
+
+function showError(msg) {
+  const e = document.getElementById("error-msg");
+  e.textContent = msg;
+  e.classList.add("show");
+}
+function clearError() { document.getElementById("error-msg").classList.remove("show"); }
+
+function showOverlay(id) {
+  ["overlay-sending","overlay-done","overlay-error"].forEach(x => {
+    document.getElementById(x).classList.toggle("show", x === id);
+  });
+}
+function hideAllOverlays() {
+  ["overlay-sending","overlay-done","overlay-error"].forEach(x => {
+    document.getElementById(x).classList.remove("show");
+  });
+}
+
+async function submit() {
+  clearError();
+  if (!state.judgeName) { showError("お名前を選択してください"); window.scrollTo({top:0,behavior:"smooth"}); return; }
+
+  const evaluations = [];
+  TARGET_GROUPS.forEach(g => {
+    const s = state.scores[g];
+    const hasAny = CRITERIA.some(c => s[c.id] !== null);
+    if (hasAny) {
+      const ev = {targetGroup: g};
+      CRITERIA.forEach(c => { ev[c.id] = s[c.id]; });
+      evaluations.push(ev);
+    }
+  });
+  if (evaluations.length === 0) { showError("少なくとも1グループは評価してください"); return; }
+
+  const partials = TARGET_GROUPS.filter(g => getGroupStatus(g) === "partial");
+  if (partials.length > 0) {
+    const ok = confirm(`評価が途中のグループが ${partials.length} 個あります（${partials.join("・")}）。\nこのまま送信しますか？`);
+    if (!ok) return;
+  }
+
+  const payload = {
+    timestamp: new Date().toISOString(),
+    judgeName: state.judgeName,
+    overallComment: document.getElementById("overall-comment").value.trim(),
+    opsFeedback: document.getElementById("ops-feedback").value.trim(),
+    evaluations: evaluations,
+  };
+  lastPayload = payload;
+
+  document.getElementById("submit-btn").disabled = true;
+  showOverlay("overlay-sending");
+
+  const result = await sendWithRetry(payload, RETRY_MAX);
+  if (result.ok) {
+    const groups = evaluations.map(e => e.targetGroup).join("・");
+    document.getElementById("summary").innerHTML =
+      `<div>審査員：<b>${escapeHTML(payload.judgeName)}</b></div>
+       <div>評価したグループ：<b>${evaluations.length}グループ</b>（${escapeHTML(groups)}）</div>`;
+    showOverlay("overlay-done");
+  } else {
+    document.getElementById("error-detail").textContent =
+      result.error || "通信エラーが発生しました。電波の良い場所で再度お試しください。";
+    showOverlay("overlay-error");
+  }
+}
+
+async function sendWithRetry(payload, maxAttempts) {
+  if (!GAS_URL) {
+    sessionStorage.setItem("risona-judge-demo", JSON.stringify(payload));
+    return {ok:true};
+  }
+  let lastErr = "";
+  for (let i = 0; i < maxAttempts; i++) {
+    try {
+      const res = await fetch(GAS_URL, {
+        method:"POST",
+        headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) { lastErr = "HTTP " + res.status; await sleep(700*(i+1)); continue; }
+      const data = await res.json().catch(() => null);
+      if (data && data.ok === true) return {ok:true};
+      if (data && data.error === "busy") { await sleep(900*(i+1)); continue; }
+      lastErr = (data && data.error) || "unknown";
+    } catch (err) {
+      lastErr = String(err && err.message ? err.message : err);
+      await sleep(700*(i+1));
+    }
+  }
+  return {ok:false, error: lastErr};
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function closeError() {
+  hideAllOverlays();
+  document.getElementById("submit-btn").disabled = false;
+}
+
+async function closeErrorAndRetry() {
+  if (!lastPayload) { closeError(); return; }
+  showOverlay("overlay-sending");
+  const result = await sendWithRetry(lastPayload, RETRY_MAX);
+  if (result.ok) {
+    const groups = lastPayload.evaluations.map(e => e.targetGroup).join("・");
+    document.getElementById("summary").innerHTML =
+      `<div>審査員：<b>${escapeHTML(lastPayload.judgeName)}</b></div>
+       <div>評価したグループ：<b>${lastPayload.evaluations.length}グループ</b>（${escapeHTML(groups)}）</div>`;
+    showOverlay("overlay-done");
+  } else {
+    document.getElementById("error-detail").textContent =
+      result.error || "通信エラーが続いています。Wi-Fi/モバイル回線を確認してください。";
+    showOverlay("overlay-error");
+  }
+}
+
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+
+init();
+</script>
+</body>
+</html>

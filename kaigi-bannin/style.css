@@ -1,0 +1,239 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --ink: #1c2333;
+  --ink-soft: #5b6478;
+  --line: #e4e8f1;
+  --accent: #4f6ef7;
+  --accent-soft: #eef1fe;
+  --danger: #e5484d;
+  --danger-soft: #fdecec;
+  --warn: #b88207;
+  --warn-soft: #fdf4dc;
+  --ok: #2e9e6b;
+  --ok-soft: #e6f6ee;
+  --radius: 14px;
+}
+
+body {
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+/* ---- ヘッダー ---- */
+.topbar {
+  background: linear-gradient(135deg, #2b3a8f 0%, #4f6ef7 100%);
+  color: #fff;
+  padding: 26px 0;
+}
+.topbar-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-icon { font-size: 38px; }
+.brand h1 { font-size: 24px; font-weight: 700; }
+.subtitle { font-size: 13px; opacity: 0.85; }
+.updated { font-size: 12px; opacity: 0.85; text-align: right; }
+
+/* ---- レイアウト ---- */
+.container { max-width: 1000px; margin: 0 auto; padding: 24px 20px 60px; }
+
+/* ---- サマリーカード ---- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  text-align: center;
+}
+.card .num { font-size: 32px; font-weight: 700; }
+.card .label { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+.card.danger .num { color: var(--danger); }
+.card.warn .num { color: var(--warn); }
+.card.ok .num { color: var(--ok); }
+.card.accent .num { color: var(--accent); }
+
+/* ---- タブ ---- */
+.tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+.tab {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+.tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.panel { display: none; }
+.panel.active { display: block; }
+.panel-note {
+  font-size: 13px;
+  color: var(--ink-soft);
+  background: var(--accent-soft);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+
+/* ---- フィルタ ---- */
+.filters { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.filters select {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+/* ---- タスクカード ---- */
+.meeting-group { margin-bottom: 22px; }
+.meeting-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.meeting-head h3 { font-size: 15px; }
+.meeting-head .date { font-size: 12px; color: var(--ink-soft); }
+
+.task {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.task.overdue { border-left: 4px solid var(--danger); }
+.task.done { opacity: 0.55; }
+.task.done .desc { text-decoration: line-through; }
+
+.task input[type="checkbox"] {
+  width: 18px; height: 18px;
+  margin-top: 4px;
+  accent-color: var(--ok);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.task-body { flex: 1; }
+.task .desc { font-size: 14px; font-weight: 600; }
+.task .meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  align-items: center;
+}
+.badge {
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.badge.owner { background: #eef1fe; color: #3b55d9; }
+.badge.owner.low { background: #f1f2f6; color: var(--ink-soft); font-weight: 500; }
+.badge.due { background: var(--warn-soft); color: var(--warn); }
+.badge.due.overdue { background: var(--danger-soft); color: var(--danger); }
+.badge.repeat { background: #fdf0e0; color: #c2660a; }
+.badge.external { background: #e9f5fb; color: #1577a8; }
+.badge.cat { background: #f1f2f6; color: var(--ink-soft); font-weight: 500; }
+.owner-reason { font-size: 11.5px; color: var(--ink-soft); margin-top: 5px; }
+
+.empty {
+  text-align: center;
+  color: var(--ink-soft);
+  padding: 40px 0;
+  font-size: 14px;
+}
+
+/* ---- ブリーフ / リマインド ---- */
+.msg-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.msg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.msg-head h3 { font-size: 15px; }
+.copy-btn {
+  font-family: inherit;
+  font-size: 12.5px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+.copy-btn:hover { opacity: 0.88; }
+.msg-text {
+  white-space: pre-wrap;
+  font-size: 13.5px;
+  background: #f8f9fc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  color: #2a3142;
+}
+
+/* ---- その他 ---- */
+.footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-soft);
+  padding: 20px;
+}
+.toast {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  transition: transform 0.25s ease;
+  z-index: 10;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }

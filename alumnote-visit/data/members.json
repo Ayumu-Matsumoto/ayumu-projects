@@ -1,0 +1,12 @@
+{
+  "members": [
+    {
+      "id": "member_demo",
+      "name": "デモ担当者",
+      "email": "demo@example.com",
+      "status": "active",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "fetched_at": "2026-01-01",
+  "tasks": [
+    {
+      "id": "demo-1",
+      "description": "次回の議題案をまとめる",
+      "owner": "デモ担当者",
+      "due": null,
+      "status": "open",
+      "meeting_title": "デモ定例会議",
+      "meeting_date": "2026-01-01",
+      "category": "準備"
+    },
+    {
+      "id": "demo-2",
+      "description": "会議室を予約する",
+      "owner": "全員",
+      "assignees": [
+        "デモ担当者"
+      ],
+      "due": null,
+      "status": "done",
+      "meeting_title": "デモ定例会議",
+      "meeting_date": "2026-01-01",
+      "category": "運営"
+    }
+  ]
+}

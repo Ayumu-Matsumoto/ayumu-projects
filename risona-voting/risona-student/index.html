@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1.0"/>
+<title>学生投票｜りそなWS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --indigo:#3541AC;--indigo-dark:#2A348F;--indigo-light:#EEF0FB;
+  --yellow:#FFB31A;--ink:#1a1a1a;--sub:#666;--line:#e8e8e8;--bg:#f5f5f3;
+  --green:#1D9E75;--green-bg:#E1F5EE;
+  --amber:#E67E22;--amber-bg:#FCEFE0;
+  --red:#D4537E;--red-bg:#FBEAF0;
+  --gray:#bdbdbd;--gray-bg:#f0f0f0;
+}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);}
+body{min-height:100vh;padding:20px 14px 80px;font-size:15px;line-height:1.55;}
+.wrap{max-width:520px;margin:0 auto;}
+.header{text-align:center;margin-bottom:18px;}
+.header .brand{display:inline-block;background:var(--indigo);color:#fff;font-size:11px;font-weight:600;letter-spacing:0.08em;padding:4px 10px;border-radius:999px;margin-bottom:10px;}
+.header h1{font-size:22px;font-weight:700;letter-spacing:0.02em;margin-bottom:4px;}
+.header p{font-size:13px;color:var(--sub);}
+
+.card{background:#fff;border-radius:16px;border:1px solid var(--line);padding:20px 16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,0.02);}
+.card-label{font-size:11px;font-weight:600;color:var(--indigo);letter-spacing:0.1em;margin-bottom:12px;text-transform:uppercase;}
+.card-label .req{color:var(--red);margin-left:4px;}
+
+.team-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
+.team-btn{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;background:#fff;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);cursor:pointer;transition:all 0.15s;font-family:inherit;}
+.team-btn:active{transform:scale(0.94);}
+.team-btn.selected{background:var(--indigo);color:#fff;border-color:var(--indigo);box-shadow:0 2px 8px rgba(53,65,172,0.25);}
+
+.name-input{width:100%;padding:12px 14px;font-size:16px;border-radius:10px;border:1.5px solid var(--line);background:#fafafa;color:var(--ink);outline:none;font-family:inherit;}
+.name-input:focus{border-color:var(--indigo);background:#fff;}
+.name-input::placeholder{color:#bbb;}
+
+.eval-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.eval-progress{font-size:11px;color:var(--sub);font-weight:600;}
+.eval-progress b{color:var(--indigo);font-size:13px;}
+.intro{background:var(--indigo-light);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--indigo-dark);line-height:1.6;}
+.intro b{color:var(--indigo);}
+
+.team-eval{border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;background:#fff;transition:all 0.15s;}
+.team-eval.complete{border-color:var(--green);background:var(--green-bg);}
+.team-eval.blocked{background:var(--gray-bg);border-color:var(--gray);opacity:0.7;}
+.team-eval-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.team-eval-name{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.team-eval-badge{font-size:10px;padding:2px 7px;border-radius:99px;font-weight:600;display:none;}
+.team-eval-badge.b-complete{background:var(--green);color:#fff;display:inline-block;}
+.team-eval-badge.b-blocked{background:var(--gray);color:#fff;display:inline-block;}
+.team-eval-clear{font-size:11px;color:var(--sub);background:transparent;border:none;cursor:pointer;text-decoration:underline;padding:4px;font-family:inherit;}
+.blocked-msg{font-size:12px;color:var(--sub);padding:8px 0;font-style:italic;}
+
+.eval-q{font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink);}
+.scale5-row{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;}
+.scale5-btn{padding:9px 2px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--sub);cursor:pointer;font-size:13px;font-weight:600;text-align:center;font-family:inherit;}
+.scale5-btn:active{transform:scale(0.95);}
+.scale5-btn.active{background:var(--indigo);border-color:var(--indigo);color:#fff;}
+.scale5-btn:disabled{cursor:not-allowed;opacity:0.4;background:var(--gray-bg);}
+.scale5-anchors{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:4px;font-size:10px;color:var(--sub);text-align:center;}
+
+.submit-btn{width:100%;padding:16px;border-radius:12px;border:none;background:var(--indigo);color:#fff;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;letter-spacing:0.02em;box-shadow:0 4px 12px rgba(53,65,172,0.25);}
+.submit-btn:active{transform:scale(0.98);}
+.submit-btn:disabled{background:#c8c8c8;cursor:not-allowed;box-shadow:none;}
+
+.overlay{position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;}
+.overlay.show{display:flex;}
+.overlay-inner{max-width:380px;width:100%;text-align:center;}
+.overlay-icon{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;}
+.overlay-icon.spin{background:var(--indigo-light);color:var(--indigo);font-size:24px;animation:spin 1s linear infinite;}
+.overlay-icon.ok{background:var(--yellow);color:#fff;animation:pop 0.4s ease;}
+.overlay-icon.err{background:var(--red-bg);color:var(--red);}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.overlay h2{font-size:22px;font-weight:700;margin-bottom:8px;}
+.overlay p{font-size:14px;color:var(--sub);line-height:1.7;margin-bottom:6px;}
+.overlay .summary{background:var(--indigo-light);border-radius:12px;padding:14px 16px;margin:18px 0;text-align:left;font-size:13px;line-height:1.7;}
+.overlay .summary b{color:var(--indigo);}
+.overlay-btn{margin-top:14px;padding:12px 24px;border-radius:10px;border:none;background:var(--indigo);color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.overlay-btn.secondary{background:transparent;border:1.5px solid var(--sub);color:var(--sub);margin-left:8px;}
+
+.error-msg{display:none;color:var(--red);font-size:13px;margin-top:10px;padding:8px 12px;background:var(--red-bg);border-radius:8px;}
+.error-msg.show{display:block;}
+.warning-msg{background:var(--amber-bg);border-radius:10px;padding:10px 14px;font-size:12px;color:#a06010;margin-top:10px;line-height:1.5;}
+</style>
+</head>
+<body>
+<p style="text-align:center">デモ用の画面です。未設定時の入力はこのブラウザ内に保存されます。</p>
+<div class="wrap" id="form-wrap">
+  <div class="header">
+    <span class="brand">りそなWS 東京</span>
+    <h1>学生投票</h1>
+    <p>各グループのプレゼンを聞いて評価してください</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">あなたのチーム<span class="req">必須</span></div>
+    <div class="team-grid" id="team-grid"></div>
+    <div class="warning-msg">
+      ⚠️ チームを変更すると、自チームのプレゼンに対する点数がクリアされます。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">お名前<span class="req">必須</span></div>
+    <input type="text" class="name-input" id="name-input" placeholder="例：山田太郎" autocomplete="off" maxlength="40"/>
+    <div class="warning-msg">
+      ⚠️ 同じチーム + 同じお名前で再送信すると、前回の投票が無効になり最新のみカウントされます。<br/>
+      原則として<b>1人1回</b>のご回答をお願いします。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="eval-header">
+      <div class="card-label" style="margin-bottom:0;">各グループへの評価</div>
+      <div class="eval-progress"><b id="progress-count">0</b> / <span id="progress-total">11</span> グループ評価済み</div>
+    </div>
+    <div class="intro">
+      自分たち以外の、発表したすべてのグループについて記入してください。<br/>
+      <span style="font-size:12px;opacity:0.85;">※ 自分の所属チームが発表したグループは選択できません。</span><br/>
+      質問：<b>あなたは預金したくなりましたか？</b>（1〜5点）
+    </div>
+    <div id="eval-list"></div>
+  </div>
+
+  <button class="submit-btn" id="submit-btn" onclick="submit()">評価を送信する</button>
+  <div class="error-msg" id="error-msg"></div>
+</div>
+
+<div class="overlay" id="overlay-sending">
+  <div class="overlay-inner">
+    <div class="overlay-icon spin">⟳</div>
+    <h2>送信中…</h2>
+    <p>少しお待ちください</p>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-done">
+  <div class="overlay-inner">
+    <div class="overlay-icon ok">✓</div>
+    <h2>送信完了！</h2>
+    <p>学生投票を受け付けました。<br/>結果発表をお待ちください。</p>
+    <div class="summary" id="summary"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-error">
+  <div class="overlay-inner">
+    <div class="overlay-icon err">!</div>
+    <h2>送信に失敗</h2>
+    <p id="error-detail">通信エラーが発生しました。</p>
+    <button class="overlay-btn" onclick="closeErrorAndRetry()">もう一度送信</button>
+    <button class="overlay-btn secondary" onclick="closeError()">入力に戻る</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const GAS_URL = "";
+const VOTER_TEAMS = "ABCDEFGHIJKLMNOPQRS".split(""); // 東京7/7: A-S 19チーム
+const TARGET_GROUPS = Array.from({length:11}, (_,i) => (i+1) + "グループ目"); // 11グループ発表
+const QUESTION_TEXT = "あなたは預金したくなりましたか？";
+const ANCHORS = ["全くない", "あまり", "普通", "そこそこ", "とても"];
+const RETRY_MAX = 3;
+
+// マッピング: 「自分のチーム」 → 「禁止する対象グループ」のセット
+// 当日マッピングシートに合わせて運営が編集する場合は、ここを書き換えるか
+// 集計側で除外する方式（現状GASでは自動除外実装済）になる。
+// HTML側のブロックは「投票者と同じチーム名がついた発表グループを禁止」する。
+// 当日この対応表をマッピング情報に基づいて運営側で更新する想定。
+// 例: {1: "A", 2: "C", 3: "D" ...} (「Xグループ目→元チーム」)
+// 空のままだとブロックは発動せず、全グループ評価可能。
+const GROUP_TO_TEAM = {
+};
+
+const state = {voterTeam:null, scores:{}};
+TARGET_GROUPS.forEach(g => { state.scores[g] = null; });
+const groupBlocks = {};
+
+let lastPayload = null;
+
+function init() {
+  renderTeams();
+  renderEvalList();
+  updateProgress();
+}
+
+function renderTeams() {
+  const grid = document.getElementById("team-grid");
+  grid.innerHTML = "";
+  VOTER_TEAMS.forEach(t => {
+    const btn = document.createElement("button");
+    btn.className = "team-btn";
+    btn.textContent = t;
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      state.voterTeam = t;
+      grid.querySelectorAll(".team-btn").forEach(c => c.classList.remove("selected"));
+      btn.classList.add("selected");
+      clearError();
+      applyTeamBlock();
+    });
+    grid.appendChild(btn);
+  });
+}
+
+function isBlockedGroup(group) {
+  if (!state.voterTeam) return false;
+  // groupは "1グループ目" のような文字列。番号を抽出
+  const num = parseInt(group, 10);
+  if (!num) return false;
+  return GROUP_TO_TEAM[num] === state.voterTeam;
+}
+
+function applyTeamBlock() {
+  TARGET_GROUPS.forEach(g => {
+    const block = groupBlocks[g];
+    if (!block) return;
+    const blocked = isBlockedGroup(g);
+    block.classList.toggle("blocked", blocked);
+    const badge = block.querySelector(".team-eval-badge");
+    const buttons = block.querySelectorAll(".scale5-btn");
+    const blockedMsg = block.querySelector(".blocked-msg");
+
+    if (blocked) {
+      // クリア
+      state.scores[g] = null;
+      buttons.forEach(b => {
+        b.classList.remove("active");
+        b.disabled = true;
+      });
+      badge.className = "team-eval-badge b-blocked";
+      badge.textContent = "自チーム（投票不可）";
+      if (blockedMsg) blockedMsg.style.display = "block";
+    } else {
+      buttons.forEach(b => { b.disabled = false; });
+      badge.className = "team-eval-badge";
+      badge.textContent = "";
+      if (blockedMsg) blockedMsg.style.display = "none";
+    }
+  });
+  updateProgress();
+}
+
+function renderEvalList() {
+  const list = document.getElementById("eval-list");
+  list.innerHTML = "";
+
+  TARGET_GROUPS.forEach(g => {
+    const block = document.createElement("div");
+    block.className = "team-eval";
+    groupBlocks[g] = block;
+
+    const head = document.createElement("div");
+    head.className = "team-eval-head";
+    const nameWrap = document.createElement("div");
+    nameWrap.className = "team-eval-name";
+    nameWrap.textContent = g;
+    const badge = document.createElement("span");
+    badge.className = "team-eval-badge";
+    nameWrap.appendChild(badge);
+    head.appendChild(nameWrap);
+
+    const clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "team-eval-clear";
+    clearBtn.textContent = "クリア";
+    clearBtn.addEventListener("click", () => {
+      if (isBlockedGroup(g)) return;
+      clearGroup(g);
+    });
+    head.appendChild(clearBtn);
+    block.appendChild(head);
+
+    const qLabel = document.createElement("div");
+    qLabel.className = "eval-q";
+    qLabel.textContent = QUESTION_TEXT;
+    block.appendChild(qLabel);
+
+    const scale = document.createElement("div");
+    scale.className = "scale5-row";
+    [1,2,3,4,5].forEach(v => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "scale5-btn";
+      btn.setAttribute("data-v", String(v));
+      btn.textContent = String(v);
+      btn.addEventListener("click", () => {
+        if (isBlockedGroup(g)) return;
+        setScore(g, v);
+      });
+      scale.appendChild(btn);
+    });
+    block.appendChild(scale);
+
+    const anchors = document.createElement("div");
+    anchors.className = "scale5-anchors";
+    ANCHORS.forEach(a => {
+      const span = document.createElement("span");
+      span.textContent = a;
+      anchors.appendChild(span);
+    });
+    block.appendChild(anchors);
+
+    const blockedMsg = document.createElement("div");
+    blockedMsg.className = "blocked-msg";
+    blockedMsg.textContent = "自チームの発表のため投票できません";
+    blockedMsg.style.display = "none";
+    block.appendChild(blockedMsg);
+
+    list.appendChild(block);
+  });
+}
+
+function setScore(group, v) {
+  if (!(group in state.scores)) return;
+  state.scores[group] = v;
+
+  const block = groupBlocks[group];
+  if (!block) return;
+  block.querySelectorAll(".scale5-btn").forEach(b => b.classList.remove("active"));
+  const target = block.querySelector(`.scale5-btn[data-v="${v}"]`);
+  if (target) target.classList.add("active");
+
+  updateGroupVisual(group);
+  updateProgress();
+}
+
+function clearGroup(group) {
+  if (!(group in state.scores)) return;
+  state.scores[group] = null;
+  const block = groupBlocks[group];
+  if (block) block.querySelectorAll(".scale5-btn").forEach(b => b.classList.remove("active"));
+  updateGroupVisual(group);
+  updateProgress();
+}
+
+function updateGroupVisual(group) {
+  const block = groupBlocks[group];
+  if (!block) return;
+  if (isBlockedGroup(group)) return; // blocked状態はapplyTeamBlockで管理
+  const badge = block.querySelector(".team-eval-badge");
+  if (state.scores[group] !== null) {
+    block.classList.add("complete");
+    badge.className = "team-eval-badge b-complete";
+    badge.textContent = "✓ 評価済み";
+  } else {
+    block.classList.remove("complete");
+    badge.className = "team-eval-badge";
+    badge.textContent = "";
+  }
+}
+
+function updateProgress() {
+  let c = 0;
+  let total = 0;
+  TARGET_GROUPS.forEach(g => {
+    if (isBlockedGroup(g)) return; // 自チームは分母から除外
+    total++;
+    if (state.scores[g] !== null) c++;
+  });
+  document.getElementById("progress-count").textContent = c;
+  document.getElementById("progress-total").textContent = total;
+}
+
+function showError(msg) {
+  const e = document.getElementById("error-msg");
+  e.textContent = msg;
+  e.classList.add("show");
+}
+function clearError() { document.getElementById("error-msg").classList.remove("show"); }
+
+function showOverlay(id) {
+  ["overlay-sending","overlay-done","overlay-error"].forEach(x => {
+    document.getElementById(x).classList.toggle("show", x === id);
+  });
+}
+function hideAllOverlays() {
+  ["overlay-sending","overlay-done","overlay-error"].forEach(x => {
+    document.getElementById(x).classList.remove("show");
+  });
+}
+
+async function submit() {
+  clearError();
+  const voterName = document.getElementById("name-input").value.trim();
+  if (!state.voterTeam) { showError("チームを選択してください"); window.scrollTo({top:0,behavior:"smooth"}); return; }
+  if (!voterName) { showError("お名前を入力してください"); return; }
+
+  const evaluations = [];
+  TARGET_GROUPS.forEach(g => {
+    if (isBlockedGroup(g)) return;
+    if (state.scores[g] !== null) {
+      evaluations.push({targetGroup: g, score: state.scores[g]});
+    }
+  });
+  if (evaluations.length === 0) { showError("少なくとも1グループは評価してください"); return; }
+
+  const payload = {
+    timestamp: new Date().toISOString(),
+    voterTeam: state.voterTeam,
+    voterName: voterName,
+    evaluations: evaluations,
+  };
+  lastPayload = payload;
+
+  document.getElementById("submit-btn").disabled = true;
+  showOverlay("overlay-sending");
+
+  const result = await sendWithRetry(payload, RETRY_MAX);
+  if (result.ok) {
+    const groups = evaluations.map(e => e.targetGroup).join("・");
+    document.getElementById("summary").innerHTML =
+      `<div>あなたのチーム：<b>${escapeHTML(payload.voterTeam)}</b></div>
+       <div>お名前：<b>${escapeHTML(payload.voterName)}</b></div>
+       <div>評価したグループ：<b>${evaluations.length}グループ</b>（${escapeHTML(groups)}）</div>`;
+    showOverlay("overlay-done");
+  } else {
+    document.getElementById("error-detail").textContent =
+      result.error || "通信エラーが発生しました。電波の良い場所で再度お試しください。";
+    showOverlay("overlay-error");
+  }
+}
+
+async function sendWithRetry(payload, maxAttempts) {
+  if (!GAS_URL) {
+    sessionStorage.setItem("risona-student-demo", JSON.stringify(payload));
+    return {ok:true};
+  }
+  let lastErr = "";
+  for (let i = 0; i < maxAttempts; i++) {
+    try {
+      const res = await fetch(GAS_URL, {
+        method:"POST",
+        headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) { lastErr = "HTTP " + res.status; await sleep(700*(i+1)); continue; }
+      const data = await res.json().catch(() => null);
+      if (data && data.ok === true) return {ok:true};
+      if (data && data.error === "busy") { await sleep(900*(i+1)); continue; }
+      lastErr = (data && data.error) || "unknown";
+    } catch (err) {
+      lastErr = String(err && err.message ? err.message : err);
+      await sleep(700*(i+1));
+    }
+  }
+  return {ok:false, error: lastErr};
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function closeError() {
+  hideAllOverlays();
+  document.getElementById("submit-btn").disabled = false;
+}
+
+async function closeErrorAndRetry() {
+  if (!lastPayload) { closeError(); return; }
+  showOverlay("overlay-sending");
+  const result = await sendWithRetry(lastPayload, RETRY_MAX);
+  if (result.ok) {
+    const groups = lastPayload.evaluations.map(e => e.targetGroup).join("・");
+    document.getElementById("summary").innerHTML =
+      `<div>あなたのチーム：<b>${escapeHTML(lastPayload.voterTeam)}</b></div>
+       <div>お名前：<b>${escapeHTML(lastPayload.voterName)}</b></div>
+       <div>評価したグループ：<b>${lastPayload.evaluations.length}グループ</b>（${escapeHTML(groups)}）</div>`;
+    showOverlay("overlay-done");
+  } else {
+    document.getElementById("error-detail").textContent =
+      result.error || "通信エラーが続いています。Wi-Fi/モバイル回線を確認してください。";
+    showOverlay("overlay-error");
+  }
+}
+
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+
+init();
+</script>
+</body>
+</html>

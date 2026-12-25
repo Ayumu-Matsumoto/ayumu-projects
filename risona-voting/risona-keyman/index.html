@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1.0"/>
+<title>キーマン投票｜りそなWS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --indigo:#3541AC;
+  --indigo-dark:#2A348F;
+  --indigo-light:#EEF0FB;
+  --yellow:#FFB31A;
+  --ink:#1a1a1a;
+  --sub:#666;
+  --line:#e8e8e8;
+  --bg:#f5f5f3;
+  --green:#1D9E75;
+  --green-bg:#E1F5EE;
+  --amber:#E67E22;
+  --amber-bg:#FCEFE0;
+  --red:#D4537E;
+  --red-bg:#FBEAF0;
+}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);}
+body{min-height:100vh;padding:20px 14px 80px;font-size:15px;line-height:1.55;}
+.wrap{max-width:520px;margin:0 auto;}
+.header{text-align:center;margin-bottom:18px;}
+.header .brand{display:inline-block;background:var(--indigo);color:#fff;font-size:11px;font-weight:600;letter-spacing:0.08em;padding:4px 10px;border-radius:999px;margin-bottom:10px;}
+.header h1{font-size:22px;font-weight:700;letter-spacing:0.02em;margin-bottom:4px;}
+.header p{font-size:13px;color:var(--sub);line-height:1.6;}
+
+.card{background:#fff;border-radius:16px;border:1px solid var(--line);padding:20px 16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,0.02);}
+.card-label{font-size:11px;font-weight:600;color:var(--indigo);letter-spacing:0.1em;margin-bottom:12px;text-transform:uppercase;}
+.card-label .req{color:var(--red);margin-left:4px;}
+.card-hint{font-size:12px;color:var(--sub);margin-top:10px;line-height:1.5;}
+
+.team-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
+.team-btn{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;background:#fff;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);cursor:pointer;transition:all 0.15s;font-family:inherit;}
+.team-btn:active{transform:scale(0.94);}
+.team-btn.selected{background:var(--indigo);color:#fff;border-color:var(--indigo);box-shadow:0 2px 8px rgba(53,65,172,0.25);}
+
+.name-input{width:100%;padding:12px 14px;font-size:16px;border-radius:10px;border:1.5px solid var(--line);background:#fafafa;color:var(--ink);outline:none;transition:all 0.15s;font-family:inherit;}
+.name-input:focus{border-color:var(--indigo);background:#fff;}
+.name-input::placeholder{color:#bbb;}
+
+.keyman-list{display:flex;flex-direction:column;gap:8px;}
+.keyman-card{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;transition:all 0.15s;}
+.keyman-card:active{transform:scale(0.99);}
+.keyman-card.selected{background:#fff;border-color:var(--indigo);box-shadow:0 0 0 3px rgba(53,65,172,0.12);}
+.keyman-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--indigo) 0%,#5868CC 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0;}
+.keyman-card.selected .keyman-avatar{background:linear-gradient(135deg,var(--indigo-dark) 0%,var(--indigo) 100%);}
+.keyman-body{flex:1;min-width:0;}
+.keyman-name{font-size:16px;font-weight:600;color:var(--ink);}
+.keyman-reading{font-size:12px;color:var(--sub);margin-top:2px;}
+.keyman-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;}
+.keyman-card.selected .keyman-check{border-color:var(--indigo);background:var(--indigo);}
+.keyman-card.selected .keyman-check::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff;}
+
+.staff-loading{padding:24px 12px;text-align:center;color:var(--sub);font-size:13px;}
+.staff-error{padding:16px;background:var(--red-bg);color:var(--red);border-radius:10px;font-size:13px;text-align:center;}
+.retry-btn{margin-top:10px;background:transparent;border:1.5px solid var(--red);color:var(--red);padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+
+.submit-btn{width:100%;padding:16px;border-radius:12px;border:none;background:var(--indigo);color:#fff;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;letter-spacing:0.02em;transition:all 0.15s;box-shadow:0 4px 12px rgba(53,65,172,0.25);}
+.submit-btn:active{transform:scale(0.98);box-shadow:0 2px 6px rgba(53,65,172,0.2);}
+.submit-btn:disabled{background:#c8c8c8;color:#fff;box-shadow:none;cursor:not-allowed;}
+
+.overlay{position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;}
+.overlay.show{display:flex;}
+.overlay-inner{max-width:380px;width:100%;text-align:center;}
+.overlay-icon{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;}
+.overlay-icon.spin{background:var(--indigo-light);color:var(--indigo);font-size:24px;animation:spin 1s linear infinite;}
+.overlay-icon.ok{background:var(--yellow);color:#fff;animation:pop 0.4s ease;}
+.overlay-icon.err{background:var(--red-bg);color:var(--red);}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.overlay h2{font-size:22px;font-weight:700;margin-bottom:8px;}
+.overlay p{font-size:14px;color:var(--sub);line-height:1.7;margin-bottom:6px;}
+.overlay .summary{background:var(--indigo-light);border-radius:12px;padding:14px 16px;margin:18px 0;text-align:left;font-size:13px;line-height:1.7;}
+.overlay .summary b{color:var(--indigo);}
+.overlay-btn{margin-top:14px;padding:12px 24px;border-radius:10px;border:none;background:var(--indigo);color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.overlay-btn.secondary{background:transparent;border:1.5px solid var(--sub);color:var(--sub);margin-left:8px;}
+
+.error-msg{display:none;color:var(--red);font-size:13px;margin-top:10px;padding:8px 12px;background:var(--red-bg);border-radius:8px;}
+.error-msg.show{display:block;}
+.warning-msg{background:var(--amber-bg);border-radius:10px;padding:10px 14px;font-size:12px;color:#a06010;margin-top:10px;line-height:1.5;}
+
+.config-status{font-size:11px;color:var(--sub);text-align:center;margin-bottom:10px;display:none;}
+.config-status.show{display:block;}
+</style>
+</head>
+<body>
+<p style="text-align:center">デモ用の画面です。未設定時の入力はこのブラウザ内に保存されます。</p>
+<div class="wrap" id="form-wrap">
+  <div class="header">
+    <span class="brand">りそなWS 東京</span>
+    <h1>キーマン投票</h1>
+    <p>りそな銀行社員の自己紹介を聞いて<br/>「この人なら自分の発表を評価してくれそう！？」と<br/>直感的に思う人を一人選んでみよう！</p>
+  </div>
+
+  <div class="config-status" id="config-status"></div>
+
+  <div class="card">
+    <div class="card-label">あなたのチーム<span class="req">必須</span></div>
+    <div class="team-grid" id="team-grid"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">お名前<span class="req">必須</span></div>
+    <input type="text" class="name-input" id="name-input" placeholder="例：山田太郎" autocomplete="off" maxlength="40"/>
+    <div class="warning-msg">
+      ⚠️ 同じチーム + 同じお名前で再送信すると、前回の投票は無効になり最新のみカウントされます。<br/>
+      原則として<b>1人1回</b>のご回答をお願いします。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">あなたのキーマン<span class="req">必須</span></div>
+    <div id="keyman-container">
+      <div class="staff-loading" id="staff-loading">読み込み中...</div>
+    </div>
+    <div class="card-hint">※ ピッチ評価時に、選んだキーマンが自グループにつけた点数の0.2倍が加点されます</div>
+  </div>
+
+  <button class="submit-btn" id="submit-btn" onclick="submit()">投票を送信する</button>
+  <div class="error-msg" id="error-msg"></div>
+</div>
+
+<div class="overlay" id="overlay-sending">
+  <div class="overlay-inner">
+    <div class="overlay-icon spin">⟳</div>
+    <h2>送信中…</h2>
+    <p>少しお待ちください</p>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-done">
+  <div class="overlay-inner">
+    <div class="overlay-icon ok">✓</div>
+    <h2>送信完了！</h2>
+    <p>キーマン投票を受け付けました。<br/>引き続きアイデアソンをお楽しみください。</p>
+    <div class="summary" id="summary"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-error">
+  <div class="overlay-inner">
+    <div class="overlay-icon err">!</div>
+    <h2>送信に失敗</h2>
+    <p id="error-detail">通信エラーが発生しました。</p>
+    <button class="overlay-btn" onclick="closeErrorAndRetry()">もう一度送信</button>
+    <button class="overlay-btn secondary" onclick="closeError()">入力に戻る</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const GAS_URL = "";
+const TEAMS = "ABCDEFGHIJKLMNOPQRS".split(""); // 東京7/7: A-S 19チーム
+const RETRY_MAX = 3;
+
+let staff = [];
+let state = {team:null, keyman:null};
+
+function init() {
+  renderTeams();
+  loadStaff();
+}
+
+function renderTeams() {
+  const grid = document.getElementById("team-grid");
+  grid.innerHTML = "";
+  TEAMS.forEach(t => {
+    const btn = document.createElement("button");
+    btn.className = "team-btn";
+    btn.textContent = t;
+    btn.type = "button";
+    btn.onclick = () => selectTeam(t, btn);
+    grid.appendChild(btn);
+  });
+}
+
+function selectTeam(t, btn) {
+  state.team = t;
+  document.querySelectorAll("#team-grid .team-btn").forEach(c => c.classList.remove("selected"));
+  btn.classList.add("selected");
+  clearError();
+}
+
+async function loadStaff() {
+  if (!GAS_URL) {
+    staff = [{id:"demo-1", name:"デモ社員 A"}, {id:"demo-2", name:"デモ社員 B"}];
+    renderKeymen();
+    return;
+  }
+  const container = document.getElementById("keyman-container");
+  const status = document.getElementById("config-status");
+
+  try {
+    const url = GAS_URL + (GAS_URL.indexOf("?") >= 0 ? "&" : "?") + "action=config&_=" + Date.now();
+    const res = await fetch(url, {method:"GET"});
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!data.ok || !Array.isArray(data.staff) || data.staff.length === 0) {
+      throw new Error("config empty");
+    }
+    staff = data.staff;
+    renderKeymen();
+    status.textContent = "社員リストを最新に同期しました（" + staff.length + "名）";
+    status.classList.add("show");
+    setTimeout(() => status.classList.remove("show"), 3000);
+  } catch (err) {
+    container.innerHTML = `
+      <div class="staff-error">
+        社員リストの取得に失敗しました。<br/>
+        <span style="font-size:11px;opacity:0.7;">${escapeHTML(String(err))}</span>
+        <br/>
+        <button class="retry-btn" onclick="loadStaff()">再読込</button>
+      </div>`;
+  }
+}
+
+function renderKeymen() {
+  const container = document.getElementById("keyman-container");
+  container.innerHTML = "";
+  const list = document.createElement("div");
+  list.className = "keyman-list";
+  list.id = "keyman-list";
+
+  staff.forEach(k => {
+    const card = document.createElement("div");
+    card.className = "keyman-card";
+    const initial = (k.name || "?").charAt(0);
+
+    const avatar = document.createElement("div");
+    avatar.className = "keyman-avatar";
+    avatar.textContent = initial;
+
+    const body = document.createElement("div");
+    body.className = "keyman-body";
+    const name = document.createElement("div");
+    name.className = "keyman-name";
+    name.textContent = k.name;
+    body.appendChild(name);
+    if (k.reading) {
+      const reading = document.createElement("div");
+      reading.className = "keyman-reading";
+      reading.textContent = k.reading;
+      body.appendChild(reading);
+    }
+
+    const check = document.createElement("div");
+    check.className = "keyman-check";
+
+    card.appendChild(avatar);
+    card.appendChild(body);
+    card.appendChild(check);
+
+    card.onclick = () => {
+      state.keyman = k;
+      [...list.children].forEach(c => c.classList.remove("selected"));
+      card.classList.add("selected");
+      clearError();
+    };
+    list.appendChild(card);
+  });
+
+  container.appendChild(list);
+}
+
+function showError(msg) {
+  const e = document.getElementById("error-msg");
+  e.textContent = msg;
+  e.classList.add("show");
+  window.scrollTo({top: document.body.scrollHeight, behavior:"smooth"});
+}
+function clearError() {
+  document.getElementById("error-msg").classList.remove("show");
+}
+
+function showOverlay(id) {
+  ["overlay-sending","overlay-done","overlay-error"].forEach(x => {
+    document.getElementById(x).classList.toggle("show", x === id);
+  });
+}
+function hideAllOverlays() {
+  ["overlay-sending","overlay-done","overlay-error"].forEach(x => {
+    document.getElementById(x).classList.remove("show");
+  });
+}
+
+let lastPayload = null;
+
+async function submit() {
+  clearError();
+  const studentName = document.getElementById("name-input").value.trim();
+
+  if (!state.team) { showError("チームを選択してください"); window.scrollTo({top:0,behavior:"smooth"}); return; }
+  if (!studentName) { showError("お名前を入力してください"); return; }
+  if (!state.keyman) { showError("キーマンを選択してください"); return; }
+
+  const payload = {
+    timestamp: new Date().toISOString(),
+    team: state.team,
+    studentName: studentName,
+    keymanId: state.keyman.id,
+    keymanName: state.keyman.name,
+  };
+  lastPayload = payload;
+
+  document.getElementById("submit-btn").disabled = true;
+  showOverlay("overlay-sending");
+
+  const result = await sendWithRetry(payload, RETRY_MAX);
+  if (result.ok) {
+    document.getElementById("summary").innerHTML =
+      `<div>チーム：<b>${escapeHTML(payload.team)}</b></div>
+       <div>お名前：<b>${escapeHTML(payload.studentName)}</b></div>
+       <div>キーマン：<b>${escapeHTML(payload.keymanName)}</b></div>`;
+    showOverlay("overlay-done");
+  } else {
+    document.getElementById("error-detail").textContent =
+      result.error || "通信エラーが発生しました。電波の良い場所で再度お試しください。";
+    showOverlay("overlay-error");
+  }
+}
+
+async function sendWithRetry(payload, maxAttempts) {
+  if (!GAS_URL) {
+    sessionStorage.setItem("risona-keyman-demo", JSON.stringify(payload));
+    return {ok:true};
+  }
+  let lastErr = "";
+  for (let i = 0; i < maxAttempts; i++) {
+    try {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        headers: {"Content-Type":"text/plain;charset=utf-8"},
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        lastErr = "HTTP " + res.status;
+        await sleep(600 * (i + 1));
+        continue;
+      }
+      const data = await res.json().catch(() => null);
+      if (data && data.ok === true) return {ok:true};
+      if (data && data.error === "busy") {
+        await sleep(800 * (i + 1));
+        continue;
+      }
+      lastErr = (data && data.error) || "unknown";
+    } catch (err) {
+      lastErr = String(err && err.message ? err.message : err);
+      await sleep(600 * (i + 1));
+    }
+  }
+  return {ok:false, error: lastErr};
+}
+
+function sleep(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
+function closeError() {
+  hideAllOverlays();
+  document.getElementById("submit-btn").disabled = false;
+}
+
+async function closeErrorAndRetry() {
+  if (!lastPayload) { closeError(); return; }
+  showOverlay("overlay-sending");
+  const result = await sendWithRetry(lastPayload, RETRY_MAX);
+  if (result.ok) {
+    document.getElementById("summary").innerHTML =
+      `<div>チーム：<b>${escapeHTML(lastPayload.team)}</b></div>
+       <div>お名前：<b>${escapeHTML(lastPayload.studentName)}</b></div>
+       <div>キーマン：<b>${escapeHTML(lastPayload.keymanName)}</b></div>`;
+    showOverlay("overlay-done");
+  } else {
+    document.getElementById("error-detail").textContent =
+      result.error || "通信エラーが続いています。Wi-Fi/モバイル回線を確認してください。";
+    showOverlay("overlay-error");
+  }
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+
+init();
+</script>
+</body>
+</html>

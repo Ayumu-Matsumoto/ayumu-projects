@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GC2026 100人会議Day2 Alumnote評価 [会場A]</title>
+<style>* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", "Yu Gothic", sans-serif;
+  background: #f7f8fa; color: #1a1a1a; line-height: 1.6; padding-bottom: 100px;
+}
+.container { max-width: 720px; margin: 0 auto; padding: 16px; }
+header {
+  background: #0ea5e9; color: #fff; padding: 20px 16px; text-align: center;
+}
+header h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
+header .sub { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+
+.step { display: none; }
+.step.active { display: block; }
+
+.opening { padding: 24px 16px; }
+.opening h2 { font-size: 20px; margin-bottom: 16px; }
+.opening .desc { color: #555; margin-bottom: 24px; font-size: 14px; }
+.input-group { margin-bottom: 20px; }
+.input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #333; }
+.input-group input, .input-group select {
+  width: 100%; padding: 14px; border: 1px solid #ddd; border-radius: 8px;
+  font-size: 16px; background: #fff; font-family: inherit;
+}
+.input-group input:focus, .input-group select:focus { outline: none; border-color: #0ea5e9; }
+
+.team-card {
+  background: #fff; border-radius: 12px; padding: 20px 16px; margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+.team-card.answered { border-color: #16a34a; }
+.team-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #eee; }
+.team-name { font-size: 16px; font-weight: 700; }
+.team-theme { font-size: 11px; color: #888; }
+.team-badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; background: #f0f0f0; color: #666; }
+.team-badge.done { background: #dcfce7; color: #166534; }
+
+.axis-row { margin-bottom: 14px; }
+.axis-label { font-size: 13px; font-weight: 600; color: #333; margin-bottom: 6px; }
+.axis-desc { font-size: 11px; color: #777; margin-bottom: 8px; line-height: 1.5; }
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.scale-btn {
+  padding: 12px 0; border: 1px solid #ddd; background: #fff; border-radius: 8px;
+  font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.15s; color: #333;
+}
+.scale-btn:active { transform: scale(0.95); }
+.scale-btn.selected { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
+.scale-labels { display: flex; justify-content: space-between; font-size: 10px; color: #888; margin-top: 6px; padding: 0 4px; }
+
+.comment-area { margin-top: 12px; padding-top: 12px; border-top: 1px solid #eee; }
+.comment-area label { display: block; font-size: 12px; color: #666; margin-bottom: 4px; }
+.comment-area textarea {
+  width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;
+  font-size: 13px; font-family: inherit; resize: vertical; min-height: 60px;
+}
+
+.footer {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: #fff; border-top: 1px solid #e5e5e5; padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px; z-index: 10;
+}
+.progress { flex: 1; background: #f0f0f0; height: 8px; border-radius: 4px; overflow: hidden; }
+.progress-bar { height: 100%; background: #16a34a; width: 0%; transition: width 0.3s; }
+.progress-text { font-size: 12px; color: #555; min-width: 60px; text-align: right; }
+
+.btn-primary {
+  background: #0ea5e9; color: #fff; border: none; padding: 14px 20px; border-radius: 8px;
+  font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; font-family: inherit;
+}
+.btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+
+.thanks { padding: 60px 24px; text-align: center; }
+.thanks .icon { font-size: 64px; margin-bottom: 16px; }
+.thanks h2 { font-size: 24px; margin-bottom: 12px; }
+.thanks p { color: #666; font-size: 14px; }
+
+.error { background: #fee; border: 1px solid #fcc; color: #c33; padding: 12px; border-radius: 8px; margin: 12px 0; font-size: 13px; }
+
+.loader {
+  display: inline-block; width: 16px; height: 16px;
+  border: 2px solid #fff; border-top-color: transparent; border-radius: 50%;
+  animation: spin 0.8s linear infinite; vertical-align: middle; margin-right: 8px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.section-title {
+  font-size: 13px; font-weight: 700; color: #555;
+  margin: 20px 0 8px; padding: 0 4px; text-transform: uppercase; letter-spacing: 0.05em;
+}
+
+.axes-info {
+  background: #fff; padding: 14px; border-radius: 8px; margin-bottom: 16px;
+  font-size: 13px; border-left: 4px solid #0ea5e9;
+}
+.axes-info h3 { font-size: 13px; margin-bottom: 8px; color: #0ea5e9; }
+.axes-info ul { padding-left: 18px; color: #555; }
+.axes-info li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<p style="text-align:center">デモ用の画面です。未設定時の入力はこのブラウザ内に保存されます。</p>
+
+<header>
+  <h1>GC2026 100人会議Day2 Alumnote評価</h1>
+  <div class="sub">会場A（PMO + プロダクト）／ Alumnoteスタッフによる審査</div>
+</header>
+
+<div class="container">
+
+  <div class="step active" id="step-opening">
+    <div class="opening">
+      <h2>はじめに</h2>
+      <p class="desc">評価者ご本人のお名前を選択してください。<br>この会場の4チームを評価いただきます。</p>
+
+      <div class="input-group">
+        <label>評価者氏名</label>
+        <select id="judge-id">
+          <option value="">選択してください</option>
+        </select>
+      </div>
+
+      <div id="opening-error"></div>
+      <button class="btn-primary" id="btn-start">評価をはじめる</button>
+    </div>
+  </div>
+
+  <div class="step" id="step-voting">
+    <div style="padding: 16px 4px; font-size: 13px; color: #555;">
+      この会場の4チームを4軸×5段階で評価してください。<br>
+      最後まで自由に変更できます。送信後は変更できません。
+    </div>
+
+    <div class="axes-info">
+      <h3>評価軸（4項目共通）</h3>
+      <ul>
+        <li><strong>GCらしさ</strong>: 学生が主役、既存の賞との繋がり</li>
+        <li><strong>実現可能性</strong>: 予算・運営の手間・既存仕組み・不正防止</li>
+        <li><strong>インパクト・ROI</strong>: 寄付額/件数/参加団体数/学生行動量の増加</li>
+        <li><strong>寄付文化</strong>: 未到達層への拡大、継続的な行動への寄与</li>
+      </ul>
+    </div>
+
+    <div id="team-list"></div>
+    <div id="voting-error"></div>
+  </div>
+
+  <div class="step" id="step-done">
+    <div class="thanks">
+      <div class="icon">✅</div>
+      <h2>送信完了！</h2>
+      <p>ご協力ありがとうございました。</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer" id="footer" style="display: none;">
+  <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+  <div class="progress-text" id="progress-text">0/0</div>
+  <button class="btn-primary" id="btn-submit" style="width: auto; padding: 12px 20px;" disabled>送信</button>
+</div>
+
+<script>
+const GAS_URL = '';
+const VENUE_ID = 'A';
+const TEAMS = [{"id": "1", "name": "チーム A1", "theme": "デモテーマ 1"}, {"id": "2", "name": "チーム A2", "theme": "デモテーマ 2"}, {"id": "3", "name": "チーム A3", "theme": "デモテーマ 3"}, {"id": "4", "name": "チーム A4", "theme": "デモテーマ 4"}];
+const JUDGES = [{"id": "sato", "name": "デモ評価者 1"}, {"id": "yoshino", "name": "デモ評価者 2"}, {"id": "other_a", "name": "デモ評価者 3"}];
+const AXES = [{"id": "gc", "label": "GCらしさ", "desc": "Giving Campaignの考え方、学生が主役、既存の賞との繋がり"}, {"id": "feasibility", "label": "実現可能性", "desc": "予算、開発/運営の手間、既存の仕組みでできるか、不正防止"}, {"id": "roi", "label": "インパクト・ROI", "desc": "寄付額、寄付件数、参加団体数、企業協賛、学生の行動量の増加"}, {"id": "culture", "label": "寄付文化", "desc": "未到達層への拡大、寄付/拡散/時間提供など継続的行動への寄与"}];
+
+const state = { judgeId: '', judgeName: '', scores: {}, comments: {}, submitting: false };
+
+function showStep(id) {
+  document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('footer').style.display = id === 'step-voting' ? 'flex' : 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderJudgeSelect() {
+  const sel = document.getElementById('judge-id');
+  JUDGES.forEach(j => {
+    const opt = document.createElement('option');
+    opt.value = j.id;
+    opt.textContent = j.name;
+    sel.appendChild(opt);
+  });
+}
+
+function renderTeamList() {
+  const list = document.getElementById('team-list');
+  list.innerHTML = '';
+  TEAMS.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'team-card';
+    card.dataset.tid = t.id;
+
+    const header = document.createElement('div');
+    header.className = 'team-header';
+    header.innerHTML = `<div><div class="team-name">${t.name}</div><div class="team-theme">${t.theme}</div></div><div class="team-badge"></div>`;
+    card.appendChild(header);
+
+    AXES.forEach(axis => {
+      const row = document.createElement('div');
+      row.className = 'axis-row';
+      const label = document.createElement('div');
+      label.className = 'axis-label';
+      label.textContent = axis.label;
+      row.appendChild(label);
+      const desc = document.createElement('div');
+      desc.className = 'axis-desc';
+      desc.textContent = axis.desc;
+      row.appendChild(desc);
+      const scale = document.createElement('div');
+      scale.className = 'scale';
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'scale-btn';
+        btn.textContent = i;
+        btn.dataset.score = i;
+        btn.dataset.axis = axis.id;
+        btn.onclick = () => setScore(t.id, axis.id, i);
+        scale.appendChild(btn);
+      }
+      row.appendChild(scale);
+      card.appendChild(row);
+    });
+
+    const commentDiv = document.createElement('div');
+    commentDiv.className = 'comment-area';
+    commentDiv.innerHTML = `<label>総評・コメント（任意）</label>`;
+    const ta = document.createElement('textarea');
+    ta.placeholder = 'このアイデアへの総評・気になった点など';
+    ta.oninput = (e) => state.comments[t.id] = e.target.value;
+    commentDiv.appendChild(ta);
+    card.appendChild(commentDiv);
+
+    list.appendChild(card);
+  });
+  updateProgress();
+}
+
+function setScore(tid, axisId, score) {
+  if (!state.scores[tid]) state.scores[tid] = {};
+  state.scores[tid][axisId] = score;
+
+  const card = document.querySelector(`.team-card[data-tid="${tid}"]`);
+  if (!card) return;
+  card.querySelectorAll(`.scale-btn[data-axis="${axisId}"]`).forEach(b => {
+    b.classList.toggle('selected', parseInt(b.dataset.score) === score);
+  });
+
+  const done = AXES.every(a => state.scores[tid][a.id]);
+  if (done) {
+    card.classList.add('answered');
+    const badge = card.querySelector('.team-badge');
+    badge.classList.add('done');
+    badge.textContent = '回答済み';
+  }
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = TEAMS.length;
+  const done = TEAMS.filter(t => state.scores[t.id] && AXES.every(a => state.scores[t.id][a.id])).length;
+  const pct = total === 0 ? 0 : (done / total) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${done}/${total}`;
+  document.getElementById('btn-submit').disabled = done < total;
+}
+
+function showError(containerId, msg) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = `<div class="error">${msg}</div>`;
+  setTimeout(() => c.innerHTML = '', 5000);
+}
+
+document.getElementById('btn-start').onclick = () => {
+  const judgeId = document.getElementById('judge-id').value;
+  if (!judgeId) return showError('opening-error', '評価者を選択してください');
+  const judge = JUDGES.find(j => j.id === judgeId);
+  state.judgeId = judge.id;
+  state.judgeName = judge.name;
+  state.scores = {};
+  state.comments = {};
+  renderTeamList();
+  showStep('step-voting');
+};
+
+document.getElementById('btn-submit').onclick = async () => {
+  if (state.submitting) return;
+  state.submitting = true;
+  const btn = document.getElementById('btn-submit');
+  btn.innerHTML = '<span class="loader"></span>送信中';
+  btn.disabled = true;
+
+  const payload = {
+    type: 'alumnote',
+    venueId: VENUE_ID,
+    judgeId: state.judgeId,
+    judgeName: state.judgeName,
+    scores: Object.entries(state.scores).map(([tid, axes]) => ({
+      teamId: tid,
+      gc: axes.gc, feasibility: axes.feasibility, roi: axes.roi, culture: axes.culture,
+      total: axes.gc + axes.feasibility + axes.roi + axes.culture,
+      comment: state.comments[tid] || '',
+    })),
+    timestamp: new Date().toISOString(),
+  };
+
+  try {
+    if (GAS_URL) {
+      const response = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify(payload) });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+    } else {
+      sessionStorage.setItem('100kaigi-venue-a-alumnote-demo', JSON.stringify(payload));
+    }
+    showStep('step-done');
+  } catch (err) {
+    showError('voting-error', '送信に失敗しました。エラー: ' + err.message);
+    btn.innerHTML = '送信';
+    btn.disabled = false;
+    state.submitting = false;
+  }
+};
+
+renderJudgeSelect();
+</script>
+
+</body>
+</html>
